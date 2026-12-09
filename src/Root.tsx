@@ -1,14 +1,38 @@
 import React from "react";
-import { Still } from "remotion";
+import { Composition, Folder } from "remotion";
 import "./config/fonts";
-import { CharacterSheet } from "./stills/CharacterSheet";
-import { DirectionArtistique } from "./stills/DirectionArtistique";
-import { KeyFrame } from "./stills/KeyFrame";
+import { EPISODES } from "./config/episodes";
+import { FPS, HEIGHT, TOTAL_FRAMES, WIDTH } from "./config/timing";
+import { Generique, generiqueSchema } from "./Generique";
 
 export const RemotionRoot: React.FC = () => (
   <>
-    <Still id="DirectionArtistique" component={DirectionArtistique} width={2400} height={1600} />
-    <Still id="KeyFrame" component={KeyFrame} width={1080} height={1920} />
-    <Still id="CharacterSheet" component={CharacterSheet} width={1200} height={1100} />
+    {/* Composition principale : changez episodeNumber dans le panneau de droite de Remotion Studio */}
+    <Composition
+      id="Generique"
+      component={Generique}
+      schema={generiqueSchema}
+      defaultProps={{ episodeNumber: 1 }}
+      durationInFrames={TOTAL_FRAMES}
+      fps={FPS}
+      width={WIDTH}
+      height={HEIGHT}
+    />
+    {/* Une composition prête à l'emploi par épisode */}
+    <Folder name="Episodes">
+      {EPISODES.map((e) => (
+        <Composition
+          key={e.episodeNumber}
+          id={`Episode-${String(e.episodeNumber).padStart(2, "0")}`}
+          component={Generique}
+          schema={generiqueSchema}
+          defaultProps={{ episodeNumber: e.episodeNumber }}
+          durationInFrames={TOTAL_FRAMES}
+          fps={FPS}
+          width={WIDTH}
+          height={HEIGHT}
+        />
+      ))}
+    </Folder>
   </>
 );

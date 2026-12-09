@@ -3,7 +3,7 @@ import { BRAND, TONES } from "../../config/theme";
 import { FONTS } from "../../config/fonts";
 import { Sparkle, Star } from "./HandDrawn";
 
-const INK = TONES.ink;
+const INK = "#5A3A63"; // trait adouci, en accord avec les illustrations peintes
 
 /**
  * Cadre illustré façon étiquette vintage : arche festonnée violette,
