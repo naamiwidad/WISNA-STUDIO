@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { useTempoFrame } from "../config/timing";
+import { AbsoluteFill } from "remotion";
 import { BRAND_FILES } from "../config/brand";
 import { FONTS } from "../config/fonts";
 import { BRAND, TONES } from "../config/theme";
@@ -17,7 +18,7 @@ export const Scene5Signature: React.FC<{ episodeNumber: number; episodeTitle: st
   episodeTitle,
   subtitle,
 }) => {
-  const f = useCurrentFrame();
+  const f = useTempoFrame();
   const logoIn = pop(f, 2, 30, 16);
   const lift = ramp(f, 20, 34, 0, 1);
   const epIn = pop(f, 22, 30, 14);

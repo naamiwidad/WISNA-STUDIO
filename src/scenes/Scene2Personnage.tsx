@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, random, staticFile, useCurrentFrame } from "remotion";
+import { useTempoFrame } from "../config/timing";
+import { AbsoluteFill, Img, random, staticFile } from "remotion";
 import { FONTS } from "../config/fonts";
 import { SETTINGS } from "../config/settings";
 import { BRAND, TONES } from "../config/theme";
@@ -7,6 +8,7 @@ import { Dust, LightRays } from "../components/layers/Atmosphere";
 import { GlowSparkle } from "../components/layers/Glow";
 import { Cam, Layer } from "../components/layers/Layer";
 import { pop, ramp } from "../components/layers/anim";
+import { LivingCharacter, RIGS, blinkAmount } from "../components/layers/Character";
 
 /**
  * SCÈNE 2 — LE PERSONNAGE (1,5 → 3 s)
@@ -15,15 +17,13 @@ import { pop, ramp } from "../components/layers/anim";
  * annotation manuscrite pleine d'humour.
  */
 export const Scene2Personnage: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useTempoFrame();
   const P = SETTINGS.parallax;
   const cam: Cam = {
     zoom: 1.12 - ramp(f, 0, 55, 0, 0.07) * P,
     x: ramp(f, 0, 55, -24, 16) * P,
     y: ramp(f, 0, 55, -30, 0) * P,
   };
-  // respiration très légère du personnage
-  const breath = Math.sin(f / 9) * 0.004;
   const idea = pop(f, 16);
   const note = ramp(f, 24, 36);
 
@@ -52,7 +52,17 @@ export const Scene2Personnage: React.FC = () => {
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: TONES.creme }}>
       <Layer src="scenes/scene1-plate.jpg" cam={cam} depth={0.1} oy={900} />
-      <Layer src="scenes/scene1-character.png" cam={cam} depth={0.35} oy={900} extraScale={1 + breath} />
+      <Layer cam={cam} depth={0.35} oy={900}>
+        {/* elle écrit (tête penchée vers le carnet), puis relève la tête quand l'idée arrive */}
+        <LivingCharacter
+          rig={RIGS.bureau}
+          f={f}
+          headTilt={ramp(f, 12, 24, -2.6, 1.6) + Math.sin(f / 7) * 0.5}
+          headShift={[0, ramp(f, 12, 24, 6, -4)]}
+          sway={Math.sin(f / 13) * 0.35}
+          blink={blinkAmount(f, [5, 30, 47])}
+        />
+      </Layer>
       <LightRays intensity={0.7} angle={18} />
       <Layer cam={cam} depth={0.5} oy={900}>
         {sparks}

@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { useTempoFrame } from "../config/timing";
+import { AbsoluteFill, interpolate } from "remotion";
 import { FONTS } from "../config/fonts";
 import { SETTINGS } from "../config/settings";
 import { BRAND, TONES } from "../config/theme";
@@ -7,6 +8,7 @@ import { Dust } from "../components/layers/Atmosphere";
 import { GlowSparkle } from "../components/layers/Glow";
 import { Cam, Layer } from "../components/layers/Layer";
 import { pop, ramp } from "../components/layers/anim";
+import { LivingCharacter, RIGS, blinkAmount } from "../components/layers/Character";
 
 /**
  * SCÈNE 3 — L'UNIVERS CRÉATIF (3 → 4,5 s)
@@ -64,7 +66,7 @@ type Item = {
 };
 
 export const Scene3Univers: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useTempoFrame();
   const P = SETTINGS.parallax;
   const cam: Cam = {
     zoom: 1.0 + ramp(f, 0, 55, 0, 0.08) * P,
@@ -221,7 +223,17 @@ export const Scene3Univers: React.FC = () => {
           );
         })}
       </Layer>
-      <Layer src="scenes/scene3-character.png" cam={cam} depth={0.35} oy={900} extraScale={1 + Math.sin(f / 9) * 0.004} />
+      <Layer cam={cam} depth={0.35} oy={900}>
+        {/* elle se balance de joie en montrant son carnet */}
+        <LivingCharacter
+          rig={RIGS.carnet}
+          f={f}
+          headTilt={Math.sin(f / 8) * 2.2}
+          headShift={[Math.sin(f / 8) * 3, Math.abs(Math.sin(f / 8)) * -4]}
+          sway={Math.sin(f / 8 + 0.6) * 0.6}
+          blink={blinkAmount(f, [14, 40])}
+        />
+      </Layer>
       {/* éléments créatifs qui convergent */}
       <Layer cam={cam} depth={0.7} oy={900}>
         {items.map((it) => {

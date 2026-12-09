@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { useTempoFrame } from "../config/timing";
+import { AbsoluteFill, Img, staticFile } from "remotion";
 import { SETTINGS } from "../config/settings";
 import { BRAND } from "../config/theme";
 import { Dust } from "../components/layers/Atmosphere";
@@ -17,7 +18,7 @@ export const Scene4Titre: React.FC<{ seriesTitle: string; tagline: string; ribbo
   tagline,
   ribbon,
 }) => {
-  const f = useCurrentFrame();
+  const f = useTempoFrame();
   const zoom = 1.08 + ramp(f, 0, 80, 0, 0.06) * SETTINGS.parallax;
   const frameIn = pop(f, 2, 30, 14);
   return (

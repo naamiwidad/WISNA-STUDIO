@@ -1,5 +1,6 @@
 import React from "react";
-import { random, useCurrentFrame } from "remotion";
+import { useTempoFrame } from "../../config/timing";
+import { random } from "remotion";
 import { SETTINGS } from "../../config/settings";
 import { HEIGHT, WIDTH } from "../../config/timing";
 
@@ -10,7 +11,7 @@ export const Dust: React.FC<{ count?: number; seed?: string; color?: string; dri
   color = "255,240,200",
   drift = 1,
 }) => {
-  const frame = useCurrentFrame();
+  const frame = useTempoFrame();
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", mixBlendMode: "screen" }}>
       {Array.from({ length: count }).map((_, i) => {
@@ -47,7 +48,7 @@ export const LightRays: React.FC<{ intensity?: number; angle?: number; origin?: 
   angle = 24,
   origin = [-200, -200],
 }) => {
-  const frame = useCurrentFrame();
+  const frame = useTempoFrame();
   const breathe = 0.8 + 0.2 * Math.sin(frame / 20);
   return (
     <svg
@@ -94,7 +95,7 @@ export const Vignette: React.FC<{ strength?: number; tint?: string }> = ({
 
 /** Grain papier animé (change toutes les 2 images, comme une pellicule). */
 export const Grain: React.FC<{ opacity?: number }> = ({ opacity = SETTINGS.grain }) => {
-  const frame = useCurrentFrame();
+  const frame = useTempoFrame();
   const seed = Math.floor(frame / 2) % 12;
   return (
     <svg

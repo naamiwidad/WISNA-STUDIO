@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { useTempoFrame } from "../config/timing";
+import { AbsoluteFill, Img, staticFile } from "remotion";
 import { SETTINGS } from "../config/settings";
 import { BRAND_FILES } from "../config/brand";
 import { BRAND } from "../config/theme";
@@ -17,7 +18,7 @@ import { ramp } from "../components/layers/anim";
  * et la créatrice entre en marchant par la droite.
  */
 export const Scene1Ouverture: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useTempoFrame();
   const P = SETTINGS.parallax;
   const cam: Cam = {
     zoom: 1 + ramp(f, 0, 54, 0.16, 0.03) * P,

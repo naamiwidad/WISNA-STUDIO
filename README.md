@@ -1,15 +1,15 @@
 # WISNA STUDIO — Générique « J'ai une idée, ça part en projet »
 
-Générique animé vertical (1080 × 1920, 9 s, 30 i/s) pour les 23 épisodes de la série,
+Générique animé vertical (1080 × 1920, 13,5 s, 30 i/s) pour les 23 épisodes de la série,
 développé avec **React + Remotion + TypeScript**.
 
 | Temps | Scène | Contenu |
 |---|---|---|
-| 0 → 1,5 s | 1 · Ouverture | le studio se dévoile, la caméra recule (parallaxe), elle entre en marchant |
-| 1,5 → 3 s | 2 · Le personnage | à son bureau, étincelles du carnet, étoile-idée, « et si… ? » |
-| 3 → 4,5 s | 3 · L'univers créatif | fenêtres de produits digitaux, formes et étoiles convergent autour d'elle |
-| 4,5 → 7 s | 4 · Le titre | cadre illustré : titre de la série + accroche « Je crée ma marque en 23 jours » |
-| 7 → 9 s | 5 · Signature | logo officiel WISNA STUDIO, puis « ÉPISODE n » + titre + sous-titre |
+| 0 → 2,25 s | 1 · Ouverture | le studio se dévoile, la caméra recule (parallaxe), elle entre en marchant |
+| 2,25 → 4,5 s | 2 · Le personnage | elle écrit, relève la tête, cligne des yeux ; étincelles, étoile-idée, « et si… ? » |
+| 4,5 → 6,75 s | 3 · L'univers créatif | elle se balance de joie, cligne des yeux ; fenêtres de produits digitaux et étoiles autour d'elle |
+| 6,75 → 10,5 s | 4 · Le titre | cadre illustré : titre de la série + accroche « Je crée ma marque en 23 jours » |
+| 10,5 → 13,5 s | 5 · Signature | logo officiel WISNA STUDIO, puis « ÉPISODE n » + titre + sous-titre |
 
 Les scènes s'enchaînent par des transitions en formes organiques aux couleurs de la marque.
 
@@ -67,7 +67,16 @@ Les fichiers sont en H.264, 1080 × 1920, 30 i/s, prêts pour TikTok, Reels et S
 de lumière, couleurs des transitions.
 `src/config/theme.ts` : palette officielle (violet #B27FE0, rose #F685A2, orange #FFAA29,
 corail #FF8B65, pervenche #9EB4FF, crème #FFF3D9).
-`src/config/timing.ts` : durée de chaque scène.
+`src/config/timing.ts` : **`TEMPO`** règle la vitesse de tout le générique (1 = 9 s, 1.5 = 13,5 s actuel,
+2 = 18 s) ; durée de chaque scène.
+
+## Personnage animé
+
+`src/components/layers/Character.tsx` : la tête est séparée du corps (elle pivote autour du cou),
+le corps respire et se balance, et des paupières peintes par-dessus font cligner les yeux.
+Les positions des yeux et du cou sont réglées dans `RIGS`. Les moments des clignements et les
+mouvements de tête sont dans `Scene2Personnage.tsx` et `Scene3Univers.tsx` (`blinkAmount(f, [5, 30, 47])`).
+Calques tête/corps : `python3 scripts/make_head_layers.py` (voir l'en-tête du script).
 
 ## Illustrations et logo
 
