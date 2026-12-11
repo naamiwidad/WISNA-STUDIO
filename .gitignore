@@ -4,3 +4,7 @@ out/*
 .DS_Store
 .cache
 __pycache__
+# Montage : projets locaux (rushes, exports, fichiers de travail)
+projets/*
+!projets/README.md
+montage/modeles/

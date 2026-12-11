@@ -113,3 +113,14 @@ src/
   assets/             logo, illustrations, décors générés
 scripts/              préparation des images, export MP4
 ```
+
+---
+
+## Montage vidéo semi-automatique
+
+Le dossier `montage/` contient un outil en ligne de commande. Il importe des rushes, crée les sous-titres, applique les effets WISNA et exporte un MP4 vertical avec le générique en tête. Documentation : [`montage/README.md`](montage/README.md).
+
+```bash
+python3 -m montage doctor
+python3 -m montage demo && python3 -m montage rendu demo --planche
+```

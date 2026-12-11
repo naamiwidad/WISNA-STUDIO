@@ -8,7 +8,8 @@
     "render": "node scripts/render.mjs",
     "still": "remotion still Generique out/apercu.png --frame=190",
     "prepare-assets": "python3 scripts/prepare_assets.py",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "montage": "python3 -m montage"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.1",

@@ -1,0 +1,3 @@
+pyyaml>=6
+# optionnel : transcription automatique (nécessite un modèle, voir README)
+# faster-whisper>=1.2
