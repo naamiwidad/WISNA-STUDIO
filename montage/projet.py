@@ -5,7 +5,7 @@ import os
 import shutil
 from pathlib import Path
 
-from .outils import MONTAGE, PROJETS, RACINE, ErreurMontage, info, ok, sonder
+from .outils import MONTAGE, PROJETS, RACINE, SEUIL_SILENCE, ErreurMontage, alerte, info, ok, sonder, volume_lufs
 
 DEFAUTS = {
     "titre": "",
@@ -73,14 +73,20 @@ def importer(nom: str, fichiers: list[str], lien: bool = False) -> None:
             else:
                 shutil.copy2(src, dest)
         sens = "vertical" if infos["hauteur"] > infos["largeur"] else "horizontal"
+        lufs = volume_lufs(src) if infos["audio"] else None
+        son = "aucun" if lufs is None else f"{lufs:.0f} LUFS"
         info(f"{src.name} : {infos['largeur']}×{infos['hauteur']} {sens}, {infos['fps']} i/s, "
-             f"{infos['duree']:.1f} s, {'avec' if infos['audio'] else 'SANS'} son")
+             f"{infos['duree']:.1f} s, son : {son}")
+        muet = lufs is not None and lufs < SEUIL_SILENCE
+        if muet:
+            alerte(f"{src.name} : son quasi inexistant (bruit de fond) → `son: muet` proposé.")
         lignes += [
             f"  - fichier: rushes/{src.name}",
             f"    debut: 0.0",
             f"    fin: {infos['duree']:.2f}",
             f"    cadrage: auto",
             f"    zoom: aucun",
+            f"    son: {'muet' if muet else 'auto'}",
         ]
     texte = yaml_path.read_text(encoding="utf-8").rstrip("\n")
     texte = texte.replace("clips: []", "clips:")

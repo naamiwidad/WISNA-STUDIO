@@ -98,3 +98,22 @@ def echapper_filtre(chemin: Path) -> str:
     for c in ("\\", ":", "'", ",", "[", "]", ";"):
         s = s.replace(c, "\\" + c)
     return s
+
+
+SEUIL_SILENCE = -45.0  # LUFS : en dessous, la piste n'est que du bruit de fond
+
+
+def volume_lufs(fichier: Path, debut: float = 0.0, fin: float | None = None) -> float | None:
+    """Sonie intégrée (LUFS) de la piste audio, ou None s'il n'y a pas de son."""
+    cmd = [outil("ffmpeg"), "-nostats", "-ss", f"{debut:.3f}"]
+    if fin is not None:
+        cmd += ["-to", f"{fin:.3f}"]
+    cmd += ["-i", str(fichier), "-vn", "-map", "0:a:0?", "-af", "ebur128=framelog=quiet", "-f", "null", "-"]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    valeurs = [l.split("I:")[1].split()[0] for l in res.stderr.splitlines() if l.strip().startswith("I:")]
+    if not valeurs:
+        return None
+    try:
+        return float(valeurs[-1])
+    except ValueError:  # "-inf" ou "nan"
+        return -99.0

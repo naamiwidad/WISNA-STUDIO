@@ -71,6 +71,22 @@ synthétiques** avec ffmpeg. Ce ne sont pas de vraies images.
    - normalisation à **−14 LUFS**.
 5. **Export** : H.264 High, 1080×1920, 30 i/s, AAC 48 kHz, `faststart`.
 
+### Réglages par clip (dans `clips:`)
+
+| Clé | Valeurs | Effet |
+|---|---|---|
+| `debut`, `fin` | secondes | coupe dans le rush |
+| `cadrage` | `auto`, `remplir`, `flou` | recadrage plein écran, ou vidéo entière sur fond flou |
+| `avant_plan` | 0.2 à 1 | avec `flou` : hauteur du premier plan (0.55 = plus grand, côtés rognés) |
+| `zoom` | `aucun`, `lent`, `punch` (+ `punch_a`) | mouvement de caméra |
+| `vitesse` | 0.5 à 2 | ralenti / accéléré |
+| `son` | `auto`, `garder`, `muet` | `auto` coupe un son quasi inexistant (< −45 LUFS), sinon le bruit de fond serait amplifié par la normalisation |
+| `filigrane` | `true` / `false` | masque l'icône WISNA sur ce clip (ex. titre déjà en haut) |
+| `figer_fin` | secondes | fige la dernière image pour laisser lire un texte |
+
+`sous-titres --texte` accepte `--debut` / `--fin` (secondes dans le montage) pour ne
+sous-titrer qu'une partie, par exemple après une intro qui a déjà son propre texte.
+
 Les sous-titres sont calés sur le **corps** du montage. Le temps 0 correspond au début
 du premier rush, pas au début du générique.
 
@@ -82,9 +98,10 @@ du premier rush, pas au début du générique.
   - autoriser `huggingface.co` dans les réglages réseau de l'environnement ;
   - copier un modèle faster-whisper dans `montage/modeles/` (ou indiquer `WISNA_WHISPER_MODELE=chemin`) ;
   - utiliser `--texte` ou `--srt`.
-- **Rushes** : le prototype n'a été testé que sur des mires synthétiques, parce que le dépôt
-  ne contient pas encore de vraies vidéos. Certains formats de téléphone restent à valider
-  sur de vrais fichiers : iPhone HEVC/HDR, vidéos tournées, fréquence variable.
+- **Rushes testés** (`rushes/jour-01/`, projet `jour-01`) : vidéo iPhone HEVC 4K horizontale
+  (son quasi muet), et export CapCut HEVC 640×1280 à fréquence variable. Pas encore testé :
+  vidéo iPhone HDR (Dolby Vision / HLG), dont les couleurs pourraient paraître ternes sans
+  conversion de tons.
 - Les projets (`projets/`) ne sont pas versionnés : les rushes sont trop lourds pour Git.
 
 ## Polices

@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from .outils import (ICONE, POLICES, RACINE, ErreurMontage, alerte, echapper_filtre, info, lancer, ok,
+from .outils import (ICONE, SEUIL_SILENCE, volume_lufs, POLICES, RACINE, ErreurMontage, alerte, echapper_filtre, info, lancer, ok,
                      outil, sonder)
 from . import sous_titres as st
 
@@ -32,10 +32,14 @@ class Clip:
     punch_a: float
     vitesse: float
     infos: dict
+    son: str = "auto"
+    filigrane: bool = True
+    figer_fin: float = 0.0
+    avant_plan: float | None = None  # cadrage flou : hauteur du 1er plan (fraction de l'image)
 
     @property
     def duree(self) -> float:
-        return (self.fin - self.debut) / self.vitesse
+        return (self.fin - self.debut) / self.vitesse + self.figer_fin
 
 
 def lire_clips(d: Path, conf: dict) -> list[Clip]:
@@ -55,8 +59,22 @@ def lire_clips(d: Path, conf: dict) -> list[Clip]:
         if fin - debut < 0.3:
             raise ErreurMontage(f"Clip n°{i} ({c['fichier']}) : coupe trop courte ({debut}→{fin})")
         vitesse = min(max(float(c.get("vitesse", 1.0) or 1.0), 0.5), 2.0)
+        son = str(c.get("son", "auto"))
+        if son not in ("auto", "garder", "muet"):
+            raise ErreurMontage(f"Clip n°{i} : `son` doit valoir auto, garder ou muet (pas « {son} »)")
+        if son == "auto" and infos["audio"]:
+            lufs = volume_lufs(src, debut, fin)
+            if lufs is not None and lufs < SEUIL_SILENCE:
+                alerte(f"Clip n°{i} ({src.name}) : son à {lufs:.0f} LUFS = bruit de fond → coupé "
+                       f"(mettre `son: garder` pour le conserver).")
+                son = "muet"
+        if son == "muet":
+            infos = {**infos, "audio": False}
+        ap = c.get("avant_plan")
         clips.append(Clip(src, debut, fin, str(c.get("cadrage", "auto")), str(c.get("zoom", "aucun")),
-                          float(c.get("punch_a", 0.0) or 0.0), vitesse, infos))
+                          float(c.get("punch_a", 0.0) or 0.0), vitesse, infos, son,
+                          bool(c.get("filigrane", True)), max(float(c.get("figer_fin", 0) or 0), 0.0),
+                          min(max(float(ap), 0.2), 1.0) if ap else None))
     return clips
 
 
@@ -85,11 +103,14 @@ def _filtre_clip(c: Clip, W: int, H: int, grade: str) -> str:
     if cadrage == "flou":
         v += (f"split[a][b];[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
               f"scale={W // 8}:{H // 8},gblur=sigma=6,scale={W}:{H},eq=brightness=-0.05:saturation=0.85[fond];"
-              f"[b]scale={W}:{H}:force_original_aspect_ratio=decrease[av];"
+              + (f"[b]scale=-2:{int(H * c.avant_plan) // 2 * 2},crop='min(iw,{W})':ih[av];" if c.avant_plan else
+                 f"[b]scale={W}:{H}:force_original_aspect_ratio=decrease[av];") +
               f"[fond][av]overlay=(W-w)/2:(H-h)/2")
     else:
         v += f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
     v += f",fps={FPS},setsar=1"
+    if c.figer_fin > 0:
+        v += f",tpad=stop_mode=clone:stop_duration={c.figer_fin:.3f}"
     n = max(int(c.duree * FPS), 1)
     if c.zoom == "lent":
         v += f",zoompan=z='1+0.07*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={W}x{H}:fps={FPS}"
@@ -103,6 +124,8 @@ def _filtre_clip(c: Clip, W: int, H: int, grade: str) -> str:
         a = f"[0:a]asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo"
         if c.vitesse != 1.0:
             a += f",atempo={c.vitesse}"
+        if c.figer_fin > 0:
+            a += f",apad=pad_dur={c.figer_fin:.3f}"
         a += "[a]"
     else:
         a = "anullsrc=r=48000:cl=stereo[a]"
@@ -211,7 +234,10 @@ def rendre(nom: str, d: Path, conf: dict, brouillon: bool = False, verbeux: bool
         g.append(chaine + "[vb0]")
         g.append(f"[{idx_icone}:v]scale={lw}:-1,format=rgba,colorchannelmixer=aa=0.85[ico]")
         m = round(56 * W / 1080)
-        g.append(f"[vb0][ico]overlay=W-w-{m}:{round(150 * H / 1920)}[vb]")
+        pos = positions(clips, dt)
+        plages = [(p, p + c.duree) for c, p in zip(clips, pos) if c.filigrane]
+        actif = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in plages) or "0"
+        g.append(f"[vb0][ico]overlay=W-w-{m}:{round(150 * H / 1920)}:enable='{actif}'[vb]")
     else:
         g.append(chaine + "[vb]")
 

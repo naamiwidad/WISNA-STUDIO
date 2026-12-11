@@ -27,7 +27,11 @@ def cmd_sous_titres(a) -> None:
     if a.texte:
         p = Path(a.texte)
         texte = p.read_text(encoding="utf-8") if p.exists() else a.texte
-        blocs = st.depuis_texte(texte, duree, debut=0.3)
+        debut = a.debut if a.debut is not None else 0.3
+        fin = min(a.fin, duree) if a.fin is not None else duree
+        if fin - debut < 1:
+            raise ErreurMontage(f"Plage de sous-titres trop courte ({debut}→{fin} s ; montage : {duree:.1f} s)")
+        blocs = st.depuis_texte(texte, fin, debut=debut)
         st.ecrire_srt(blocs, cible)
         ok(f"{len(blocs)} sous-titres générés depuis le texte → {cible.relative_to(RACINE)}")
         alerte("Timings APPROXIMATIFS (répartis selon la longueur des phrases) : "
@@ -109,7 +113,7 @@ def cmd_demo(a) -> None:
         "Import des rushes, *sous-titres*, effets et export vertical.\n"
         "Tout ça en une seule commande !\n", encoding="utf-8")
     a2 = argparse.Namespace(projet=nom, texte=str(d / "script.txt"), srt=None, auto=False,
-                            ecraser=True, modele=None, langue="fr")
+                            ecraser=True, modele=None, langue="fr", debut=None, fin=None)
     cmd_sous_titres(a2)
     ok(f"Démo prête. Rendu : python3 -m montage rendu {nom}")
 
@@ -140,6 +144,8 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--auto", action="store_true", help="transcription automatique (faster-whisper)")
     s.add_argument("--modele", help="modèle whisper (nom ou dossier local)")
     s.add_argument("--langue", default="fr")
+    s.add_argument("--debut", type=float, help="avec --texte : début des sous-titres (s, dans le montage)")
+    s.add_argument("--fin", type=float, help="avec --texte : fin des sous-titres (s)")
     s.add_argument("--ecraser", action="store_true")
 
     s = sp.add_parser("rendu", help="exporter le montage MP4 1080×1920")

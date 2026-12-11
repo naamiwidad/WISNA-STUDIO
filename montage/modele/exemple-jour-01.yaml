@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────
+#  WISNA STUDIO — projet de montage
+#  Modifiez ce fichier puis lancez :  python3 -m montage rendu jour-01
+#  Les durées sont en secondes. Les chemins sont relatifs au dossier du projet.
+# ─────────────────────────────────────────────────────────────
+titre: "Jour 1 — test sur vrais rushes"
+
+# Générique Remotion placé en tête (laisser vide pour ne pas en mettre).
+# Ex. : ../../out/episode-01.mp4  (créé par `npm run render -- 1`)
+intro: 
+
+sortie: export/jour-01.mp4
+
+sous_titres:
+  fichier: sous-titres.srt      # .srt (créé par `sous-titres`, ou fourni)
+  position: bas                 # bas | milieu
+  taille: 66                    # taille du texte (px à 1080 de large)
+  # Les *mots entre astérisques* du .srt sont colorés en rose WISNA.
+
+effets:
+  etalonnage: wisna             # aucun | wisna | chaud | doux
+  vignette: true
+  grain: 0.0                    # 0 à 1
+  filigrane: true               # petite icône WISNA en haut à droite
+  transition: fondu             # aucune | fondu | glisse | cercle
+  duree_transition: 0.35
+  fondu_debut_fin: 0.4
+
+musique:
+  fichier:                      # ex. musique/fond.mp3 (optionnel)
+  volume: 0.18
+  ducking: true                 # baisse la musique quand on parle
+
+audio:
+  normaliser: true              # -14 LUFS (réseaux sociaux)
+
+# Chaque rush : fichier, debut/fin (coupe), cadrage, zoom.
+#   cadrage : auto | remplir | flou   (auto = flou si la vidéo est horizontale)
+#   zoom    : aucun | lent | punch    (punch : zoom sec à `punch_a` secondes)
+#   vitesse : 1.0 (0.5 à 2.0)
+# Les lignes ci-dessous sont ajoutées automatiquement par `importer`.
+clips:
+  - fichier: rushes/intro-capcut.mov
+    debut: 0.0
+    fin: 8.85
+    cadrage: remplir      # masque aussi les bandes noires de la fin
+    zoom: aucun
+    filigrane: false      # le titre CapCut est déjà en haut
+    figer_fin: 1.0        # laisse lire « Je me lance »
+    son: auto
+  - fichier: rushes/IMG_0476.MOV
+    debut: 0.0
+    fin: 10.50
+    cadrage: flou
+    avant_plan: 0.55      # ordinateur plus grand sur le fond flou
+    zoom: lent
+    son: muet
